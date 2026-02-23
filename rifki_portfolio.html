@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rifki Pebrianto — Legal Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1e3d;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --cream: #faf7f0;
+    --text: #1a1a2e;
+    --muted: #7a7d8e;
+    --white: #ffffff;
+    --border: rgba(201,168,76,0.2);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  .cursor {
+    position: fixed; width: 12px; height: 12px;
+    background: var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed; width: 36px; height: 36px;
+    border: 1.5px solid var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.18s ease, width 0.3s, height 0.3s, opacity 0.3s;
+    opacity: 0.6;
+  }
+  .cursor.hover { width: 20px; height: 20px; }
+  .cursor-ring.hover { width: 56px; height: 56px; opacity: 0.3; }
+
+  /* ── PARTICLES CANVAS ── */
+  #particles { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 0; opacity: 0.35; }
+
+  /* ── LOADER ── */
+  #loader {
+    position: fixed; inset: 0; background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10000; transition: opacity 0.6s, visibility 0.6s;
+  }
+  #loader.done { opacity: 0; visibility: hidden; }
+  .loader-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem; color: var(--gold);
+    overflow: hidden; white-space: nowrap;
+    border-right: 2px solid var(--gold);
+    animation: typing 1.8s steps(20) forwards, blink 0.5s step-end infinite alternate;
+  }
+  @keyframes typing { from { width: 0; } to { width: 18ch; } }
+  @keyframes blink { from { border-color: var(--gold); } to { border-color: transparent; } }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 3rem;
+    background: rgba(15,30,61,0.0);
+    backdrop-filter: blur(0px);
+    border-bottom: 1px solid transparent;
+    transition: all 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+  nav.scrolled {
+    background: rgba(15,30,61,0.94);
+    backdrop-filter: blur(16px);
+    border-bottom-color: var(--border);
+    padding: 0.8rem 3rem;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--gold);
+    position: relative; overflow: hidden;
+  }
+  .nav-logo::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.4s;
+  }
+  .nav-logo:hover::after { width: 100%; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    color: rgba(255,255,255,0.6); text-decoration: none;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    position: relative; padding-bottom: 3px;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh; background: var(--navy);
+    display: grid; grid-template-columns: 1fr 1fr;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg-lines {
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(90deg, rgba(201,168,76,0.04) 0px, rgba(201,168,76,0.04) 1px, transparent 1px, transparent 80px);
+    animation: drift 20s linear infinite;
+  }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(80px); } }
+
+  .hero-orb {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.13) 0%, transparent 70%);
+    animation: pulse-orb 6s ease-in-out infinite;
+  }
+  .hero-orb-1 { width: 700px; height: 700px; top: -150px; right: -100px; animation-delay: 0s; }
+  .hero-orb-2 { width: 500px; height: 500px; bottom: -80px; left: -120px; animation-delay: 3s; }
+  @keyframes pulse-orb {
+    0%, 100% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.08); opacity: 1; }
+  }
+
+  /* Floating legal words background */
+  .hero-float-words {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .float-word {
+    position: absolute;
+    font-family: 'DM Mono', monospace; font-size: 0.65rem;
+    color: rgba(201,168,76,0.07); letter-spacing: 0.2em;
+    text-transform: uppercase; white-space: nowrap;
+    animation: floatWord linear infinite;
+  }
+  @keyframes floatWord {
+    from { transform: translateY(100vh) rotate(-15deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    to { transform: translateY(-20vh) rotate(-15deg); opacity: 0; }
+  }
+
+  .hero-left {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 4rem 6rem 3.5rem; position: relative; z-index: 2;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold);
+    margin-bottom: 1.5rem;
+    opacity: 0; animation: slideInLeft 0.8s 0.8s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 5vw, 5rem); font-weight: 900;
+    color: var(--white); line-height: 1.05; margin-bottom: 1.2rem;
+    opacity: 0; animation: slideInLeft 0.9s 1s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  .hero-name span {
+    color: var(--gold);
+    display: inline-block;
+    animation: shimmer 4s 2s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0%, 100% { color: var(--gold); text-shadow: none; }
+    50% { color: var(--gold-light); text-shadow: 0 0 30px rgba(201,168,76,0.4); }
+  }
+  .hero-tagline {
+    font-size: 1.05rem; color: rgba(255,255,255,0.6);
+    line-height: 1.7; max-width: 400px; margin-bottom: 2.5rem; font-weight: 300;
+    opacity: 0; animation: slideInLeft 0.9s 1.2s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  .hero-contacts {
+    display: flex; flex-direction: column; gap: 0.6rem;
+    opacity: 0; animation: slideInLeft 0.9s 1.4s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  .contact-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    color: rgba(255,255,255,0.5); font-size: 0.85rem; font-family: 'DM Mono', monospace;
+    transition: color 0.3s, transform 0.3s;
+  }
+  .contact-item:hover { color: var(--gold); transform: translateX(5px); }
+  .contact-item a { color: inherit; text-decoration: none; }
+  .contact-dot {
+    width: 6px; height: 6px; background: var(--gold); border-radius: 50%; flex-shrink: 0;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.6); }
+    50% { box-shadow: 0 0 0 5px rgba(201,168,76,0); }
+  }
+
+  .hero-right {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 3.5rem 6rem 4rem; position: relative; z-index: 2;
+    border-left: 1px solid rgba(201,168,76,0.12);
+    opacity: 0; animation: slideInRight 1s 1.1s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  .hero-stat-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 3rem;
+  }
+  .stat-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(201,168,76,0.12);
+    border-radius: 12px; padding: 1.5rem;
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.1) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .stat-card:hover { border-color: rgba(201,168,76,0.5); transform: translateY(-4px) scale(1.02); box-shadow: 0 16px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(201,168,76,0.2); }
+  .stat-card:hover::before { opacity: 1; }
+  .stat-number {
+    font-family: 'Playfair Display', serif; font-size: 2.4rem; font-weight: 700;
+    color: var(--gold); line-height: 1; margin-bottom: 0.4rem;
+    transition: text-shadow 0.3s;
+  }
+  .stat-card:hover .stat-number { text-shadow: 0 0 20px rgba(201,168,76,0.5); }
+  .stat-label { font-size: 0.78rem; color: rgba(255,255,255,0.45); font-weight: 300; }
+
+  .hero-badge-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .badge {
+    padding: 0.4rem 0.9rem; border: 1px solid var(--border); border-radius: 100px;
+    font-size: 0.75rem; color: rgba(255,255,255,0.55); font-family: 'DM Mono', monospace;
+    transition: all 0.35s cubic-bezier(0.4,0,0.2,1); position: relative; overflow: hidden;
+  }
+  .badge::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold); transform: translateX(-105%);
+    transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+  .badge:hover { color: var(--navy); border-color: var(--gold); }
+  .badge:hover::before { transform: translateX(0); }
+  .badge span { position: relative; z-index: 1; }
+
+  /* ── SECTION BASE ── */
+  section { padding: 7rem 0; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 3rem; }
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .section-label::before {
+    content: ''; height: 1px; width: 0; background: var(--gold); opacity: 0.5;
+    transition: width 0.8s 0.3s;
+  }
+  .section-label.visible::before { width: 40px; }
+  .section-title {
+    font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 700; color: var(--navy); margin-bottom: 3rem; line-height: 1.2;
+  }
+
+  /* ── ABOUT ── */
+  #about { background: var(--white); position: relative; }
+  #about::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    animation: scan 3s ease-in-out infinite;
+  }
+  @keyframes scan { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  .about-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 5rem; align-items: start; }
+  .about-text { font-size: 1.05rem; line-height: 1.85; color: #3a3a4e; font-weight: 300; }
+  .about-text strong { color: var(--navy); font-weight: 500; }
+  .about-aside { border-left: 2px solid var(--gold); padding-left: 2rem; }
+  .aside-block { margin-bottom: 2rem; transition: transform 0.3s; }
+  .aside-block:hover { transform: translateX(5px); }
+  .aside-block-label { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem; }
+  .aside-block-value { font-size: 0.95rem; color: var(--navy); font-weight: 500; }
+
+  /* ── EXPERIENCE ── */
+  #experience { background: var(--cream); }
+  .timeline { position: relative; padding-left: 2.5rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 8px; bottom: 8px;
+    width: 1px; background: linear-gradient(to bottom, var(--gold), rgba(201,168,76,0.05));
+  }
+  .timeline-item { position: relative; margin-bottom: 3.5rem; }
+  .timeline-dot {
+    position: absolute; left: -2.85rem; top: 6px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--gold); border: 2px solid var(--cream);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.25);
+    transition: box-shadow 0.4s, transform 0.4s;
+  }
+  .timeline-item:hover .timeline-dot {
+    box-shadow: 0 0 0 8px rgba(201,168,76,0.1);
+    transform: scale(1.3);
+  }
+  .timeline-date { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--gold); letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  .timeline-title {
+    font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 600;
+    color: var(--navy); margin-bottom: 0.2rem;
+    transition: color 0.3s;
+  }
+  .timeline-item:hover .timeline-title { color: var(--gold); }
+  .timeline-org { font-size: 0.88rem; color: var(--muted); margin-bottom: 0.8rem; font-style: italic; }
+  .timeline-desc { font-size: 0.9rem; color: #4a4a5e; line-height: 1.75; font-weight: 300; max-width: 620px; }
+
+  /* ── PROJECTS ── */
+  #projects { background: var(--navy); position: relative; overflow: hidden; }
+  #projects .section-title { color: var(--white); }
+
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+  .project-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(201,168,76,0.12);
+    border-radius: 16px; padding: 2rem;
+    transition: all 0.45s cubic-bezier(0.4,0,0.2,1);
+    position: relative; overflow: hidden;
+  }
+  .project-card::after {
+    content: ''; position: absolute;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+    top: -60px; right: -60px; opacity: 0;
+    transition: opacity 0.4s, transform 0.4s;
+    transform: scale(0.5);
+  }
+  .project-card:hover::after { opacity: 1; transform: scale(1.5); }
+  .project-card:hover {
+    background: rgba(201,168,76,0.06); border-color: rgba(201,168,76,0.4);
+    transform: translateY(-6px);
+    box-shadow: 0 24px 48px rgba(0,0,0,0.35), 0 0 0 1px rgba(201,168,76,0.2);
+  }
+  .project-type { font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; }
+  .project-year { float: right; font-family: 'DM Mono', monospace; font-size: 0.68rem; color: rgba(255,255,255,0.2); }
+  .project-title {
+    font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--white);
+    line-height: 1.5; margin-bottom: 1rem; font-weight: 600;
+    transition: color 0.3s;
+  }
+  .project-card:hover .project-title { color: var(--gold-light); }
+  .project-desc { font-size: 0.83rem; color: rgba(255,255,255,0.4); line-height: 1.75; font-weight: 300; transition: color 0.3s; }
+  .project-card:hover .project-desc { color: rgba(255,255,255,0.6); }
+  .project-divider { height: 1px; background: rgba(201,168,76,0.12); margin: 1rem 0; transition: background 0.3s; }
+  .project-card:hover .project-divider { background: rgba(201,168,76,0.35); }
+
+  /* ── TRAINING ── */
+  #training { background: var(--white); }
+  .training-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .training-card {
+    display: flex; gap: 1.2rem; align-items: flex-start;
+    padding: 1.8rem; border: 1px solid rgba(201,168,76,0.18); border-radius: 14px;
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1); position: relative; overflow: hidden;
+  }
+  .training-card::before {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 0;
+    background: linear-gradient(to top, rgba(201,168,76,0.06), transparent);
+    transition: height 0.4s;
+  }
+  .training-card:hover::before { height: 100%; }
+  .training-card:hover { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(201,168,76,0.12); }
+  .training-icon {
+    width: 46px; height: 46px; background: var(--navy); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.2rem;
+    transition: transform 0.4s, box-shadow 0.4s;
+  }
+  .training-card:hover .training-icon { transform: rotate(-5deg) scale(1.1); box-shadow: 0 8px 20px rgba(15,30,61,0.3); }
+  .training-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 600; color: var(--navy); margin-bottom: 0.3rem; }
+  .training-org { font-size: 0.82rem; color: var(--muted); font-style: italic; }
+
+  /* ── ORGANIZATIONS ── */
+  #organizations { background: var(--cream); }
+  .org-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .org-card {
+    padding: 2rem; background: var(--white); border-radius: 14px;
+    border-left: 4px solid var(--gold);
+    box-shadow: 0 2px 16px rgba(0,0,0,0.04);
+    transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+    position: relative; overflow: hidden;
+  }
+  .org-card::after {
+    content: ''; position: absolute; right: -30px; top: -30px;
+    width: 100px; height: 100px; border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.15);
+    transition: transform 0.5s, opacity 0.5s;
+  }
+  .org-card:hover::after { transform: scale(2.5); opacity: 0; }
+  .org-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(201,168,76,0.14); }
+  .org-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 600; color: var(--navy); margin-bottom: 0.4rem; transition: color 0.3s; }
+  .org-card:hover .org-name { color: var(--gold); }
+  .org-role { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.3rem; }
+  .org-period { font-size: 0.82rem; color: var(--muted); }
+
+  /* ── SKILLS ── */
+  #skills { background: var(--navy); }
+  #skills .section-title { color: var(--white); }
+  .skills-wrap { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .skill-pill {
+    padding: 0.65rem 1.5rem; border: 1px solid rgba(201,168,76,0.25); border-radius: 100px;
+    font-family: 'DM Mono', monospace; font-size: 0.8rem; color: rgba(255,255,255,0.65);
+    transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+    position: relative; overflow: hidden; cursor: default;
+  }
+  .skill-pill::before {
+    content: ''; position: absolute; inset: 0; border-radius: 100px;
+    background: var(--gold); transform: scale(0); opacity: 0;
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.4s;
+  }
+  .skill-pill:hover::before { transform: scale(1); opacity: 1; }
+  .skill-pill:hover { color: var(--navy); border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 8px 20px rgba(201,168,76,0.25); }
+  .skill-pill span { position: relative; z-index: 1; }
+
+  /* ── FOOTER ── */
+  footer { background: #080f1e; padding: 3rem; text-align: center; border-top: 1px solid rgba(201,168,76,0.12); }
+  .footer-name { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--gold); margin-bottom: 0.8rem; }
+  .footer-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; }
+  .footer-links a {
+    font-family: 'DM Mono', monospace; font-size: 0.75rem; color: rgba(255,255,255,0.3);
+    text-decoration: none; letter-spacing: 0.1em; transition: color 0.3s, transform 0.3s;
+    display: inline-block;
+  }
+  .footer-links a:hover { color: var(--gold); transform: translateY(-2px); }
+  .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.15); font-family: 'DM Mono', monospace; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s cubic-bezier(0.4,0,0.2,1), transform 0.7s cubic-bezier(0.4,0,0.2,1); }
+  .reveal.from-left { transform: translateX(-30px); }
+  .reveal.from-right { transform: translateX(30px); }
+  .reveal.from-scale { transform: scale(0.93); }
+  .reveal.visible { opacity: 1; transform: translate(0) scale(1); }
+
+  /* ── KEYFRAMES ── */
+  @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    body { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    #hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 6rem 1.5rem 2rem; }
+    .hero-right { padding: 2rem 1.5rem 3rem; border-left: none; border-top: 1px solid rgba(201,168,76,0.12); }
+    .container { padding: 0 1.5rem; }
+    .about-grid, .training-grid, .org-grid { grid-template-columns: 1fr; gap: 2rem; }
+    section { padding: 4rem 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader"><div class="loader-text">Rifki Pebrianto</div></div>
+
+<!-- CUSTOM CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- PARTICLES -->
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">R. Pebrianto</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#training">Training</a></li>
+    <li><a href="#organizations">Organizations</a></li>
+    <li><a href="#skills">Skills</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-lines"></div>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-float-words" id="floatWords"></div>
+
+  <div class="hero-left">
+    <p class="hero-eyebrow">Legal Portfolio</p>
+    <h1 class="hero-name">Rifki<br><span>Pebrianto</span></h1>
+    <p class="hero-tagline">Law student & legal professional passionate about administrative law, criminal law, and rigorous legal analysis.</p>
+    <div class="hero-contacts">
+      <div class="contact-item"><span class="contact-dot"></span><a href="mailto:pebriantorifki@gmail.com">pebriantorifki@gmail.com</a></div>
+      <div class="contact-item"><span class="contact-dot"></span><span>082152421353</span></div>
+      <div class="contact-item"><span class="contact-dot"></span><span>Kota Serang, Banten</span></div>
+      <div class="contact-item"><span class="contact-dot"></span><a href="https://www.linkedin.com/in/rifkipebrianto" target="_blank">linkedin.com/in/rifkipebrianto</a></div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-stat-grid">
+      <div class="stat-card"><div class="stat-number" data-count="3.59">0</div><div class="stat-label">GPA / 4.00</div></div>
+      <div class="stat-card"><div class="stat-number">3+</div><div class="stat-label">Years Experience</div></div>
+      <div class="stat-card"><div class="stat-number" data-count="6">0</div><div class="stat-label">Legal Writings</div></div>
+      <div class="stat-card"><div class="stat-number" data-count="2">0</div><div class="stat-label">Certifications</div></div>
+    </div>
+    <div class="hero-badge-row">
+      <span class="badge"><span>Legal Drafting</span></span>
+      <span class="badge"><span>Administrative Law</span></span>
+      <span class="badge"><span>Criminal Law</span></span>
+      <span class="badge"><span>Legal Research</span></span>
+      <span class="badge"><span>Legal Writing</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <p class="section-label reveal">Who I Am</p>
+    <h2 class="section-title reveal">Professional Summary</h2>
+    <div class="about-grid">
+      <div class="reveal">
+        <p class="about-text">
+          A dedicated and detail-oriented law student specializing in <strong>Constitutional and Administrative Law</strong> at Universitas Islam Negeri Sultan Maulana Hasanuddin Banten, with a strong academic record of <strong>GPA 3.59/4.00</strong>.
+          <br><br>
+          Experienced as a <strong>Legal Analyst and Writer</strong> at Normatika.id since 2023, with hands-on expertise in legal drafting, legal research, and legal writing. Passionate about administrative law, criminal law, and their intersection with public policy.
+          <br><br>
+          Proven track record in producing rigorous legal analyses, scholarly articles, and professional legal opinions. Committed to upholding legal integrity and contributing meaningfully to the Indonesian legal landscape.
+        </p>
+      </div>
+      <div class="about-aside reveal from-right">
+        <div class="aside-block"><div class="aside-block-label">University</div><div class="aside-block-value">UIN Sultan Maulana Hasanuddin Banten</div></div>
+        <div class="aside-block"><div class="aside-block-label">Program</div><div class="aside-block-value">Hukum Tata Negara (Constitutional Law)</div></div>
+        <div class="aside-block"><div class="aside-block-label">Period</div><div class="aside-block-value">2022 – 2026 (Expected)</div></div>
+        <div class="aside-block"><div class="aside-block-label">GPA</div><div class="aside-block-value">3.59 / 4.00</div></div>
+        <div class="aside-block"><div class="aside-block-label">Focus Areas</div><div class="aside-block-value">Administrative Law · Criminal Law</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <p class="section-label reveal">Career</p>
+    <h2 class="section-title reveal">Professional Experience</h2>
+    <div class="timeline">
+      <div class="timeline-item reveal from-left">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">2023 — Present</div>
+        <div class="timeline-title">Legal Analyst & Writer</div>
+        <div class="timeline-org">Normatika.id</div>
+        <p class="timeline-desc">Producing in-depth legal analyses, legal opinions, and written content on various areas of Indonesian law including constitutional law, administrative law, and criminal law. Contributing to the development of high-quality legal publications and research outputs for public audiences.</p>
+      </div>
+      <div class="timeline-item reveal from-left">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">1 Juli – 30 Juli 2025</div>
+        <div class="timeline-title">Legal Intern (Magang)</div>
+        <div class="timeline-org">Pengadilan Tata Usaha Negara (PTUN) Serang</div>
+        <p class="timeline-desc">Conducted legal research and analysis on administrative dispute cases, including review of government administrative decisions. Performed in-depth research on principles of administrative law, applicable legislation, and PTUN jurisprudence. Assisted in the preparation of case documents and court administrative files.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <p class="section-label reveal" style="color:rgba(201,168,76,0.8)">Academic & Legal Work</p>
+    <h2 class="section-title reveal">Legal Projects & Writings</h2>
+    <div class="projects-grid">
+      <div class="project-card reveal from-scale">
+        <div class="project-type">Undergraduate Thesis <span class="project-year">2026</span></div>
+        <div class="project-title">Analisis Yuridis Penerapan Keputusan TUN Bersifat Fiktif Positif Pasca UU No. 6 Tahun 2023 Tentang Cipta Kerja Perspektif Siyasah Qadhaiyyah</div>
+        <div class="project-divider"></div>
+        <p class="project-desc">Juridical analysis of fictitious-positive administrative decisions following the Job Creation Law, examined through the lens of Siyasah Qadhaiyyah at PTUN Serang.</p>
+      </div>
+      <div class="project-card reveal from-scale">
+        <div class="project-type">Academic Article <span class="project-year">2025</span></div>
+        <div class="project-title">Implikasi Putusan MK No. 62/PUU-XXII/2024 terhadap Sistem Pemilu Presidensial di Indonesia</div>
+        <div class="project-divider"></div>
+        <p class="project-desc">Analysis of the implications of Constitutional Court Decision No. 62/PUU-XXII/2024 on Indonesia's presidential electoral system and democratic governance.</p>
+      </div>
+      <div class="project-card reveal from-scale">
+        <div class="project-type">Legal Opinion <span class="project-year">2025</span></div>
+        <div class="project-title">Pendapat Hukum Terkait Pemberian Amnesti dan Abolisi Bagi Pelaku Tindak Pidana Korupsi</div>
+        <div class="project-divider"></div>
+        <p class="project-desc">Comprehensive legal opinion on the legal standing and implications of granting amnesty and abolition to corruption offenders under Indonesian criminal and constitutional law.</p>
+      </div>
+      <div class="project-card reveal from-scale">
+        <div class="project-type">Legal Content Writing <span class="project-year">2023 — Present</span></div>
+        <div class="project-title">Legal Content Writer — Criminal Law, Administrative & Constitutional Law</div>
+        <div class="project-divider"></div>
+        <p class="project-desc">Writing and producing informative, analytical legal content accessible to the general public. Topics cover criminal law, administrative law, and constitutional law — published through the Normatika.id platform.</p>
+      </div>
+      <div class="project-card reveal from-scale">
+        <div class="project-type">Legislative Drafting</div>
+        <div class="project-title">Praktik Penyusunan Peraturan Perundang-Undangan</div>
+        <div class="project-divider"></div>
+        <p class="project-desc">Hands-on exercise in legislative drafting per Law No. 12/2011, covering document structure, legal language, and formal drafting principles.</p>
+      </div>
+      <div class="project-card reveal from-scale">
+        <div class="project-type">Court Document Drafting</div>
+        <div class="project-title">Praktik Pembuatan Berkas Sidang</div>
+        <div class="project-divider"></div>
+        <p class="project-desc">Practical experience in preparing court case files including petitions, pleadings, and administrative court documents in accordance with procedural law.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRAINING -->
+<section id="training">
+  <div class="container">
+    <p class="section-label reveal">Certifications</p>
+    <h2 class="section-title reveal">Training & Certifications</h2>
+    <div class="training-grid">
+      <div class="training-card reveal from-left">
+        <div class="training-icon">⚖️</div>
+        <div><div class="training-name">Pelatihan Auditor Hukum</div><div class="training-org">Mawardi Institute</div></div>
+      </div>
+      <div class="training-card reveal from-right">
+        <div class="training-icon">🔍</div>
+        <div><div class="training-name">Pelatihan Legal Due Diligence</div><div class="training-org">Pillar Law Firm</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORGANIZATIONS -->
+<section id="organizations">
+  <div class="container">
+    <p class="section-label reveal">Community</p>
+    <h2 class="section-title reveal">Organizational Experience</h2>
+    <div class="org-grid">
+      <div class="org-card reveal from-left">
+        <div class="org-role">Active Member</div>
+        <div class="org-name">Foreign Policy Community of Indonesia (FPCI)</div>
+        <div class="org-period">2023 – Present</div>
+      </div>
+      <div class="org-card reveal from-right">
+        <div class="org-role">Member</div>
+        <div class="org-name">Youth Rangers Indonesia</div>
+        <div class="org-period">2023 – 2024</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <p class="section-label reveal" style="color:rgba(201,168,76,0.8)">Competencies</p>
+    <h2 class="section-title reveal">Skills</h2>
+    <div class="skills-wrap">
+      <span class="skill-pill reveal"><span>Legal Drafting</span></span>
+      <span class="skill-pill reveal"><span>Legal Research</span></span>
+      <span class="skill-pill reveal"><span>Legal Analysis</span></span>
+      <span class="skill-pill reveal"><span>Legal Writing</span></span>
+      <span class="skill-pill reveal"><span>Legal Opinion</span></span>
+      <span class="skill-pill reveal"><span>Administrative Law</span></span>
+      <span class="skill-pill reveal"><span>Constitutional Law</span></span>
+      <span class="skill-pill reveal"><span>Criminal Law</span></span>
+      <span class="skill-pill reveal"><span>Legislative Drafting</span></span>
+      <span class="skill-pill reveal"><span>Court Document Preparation</span></span>
+      <span class="skill-pill reveal"><span>Jurisprudence Research</span></span>
+      <span class="skill-pill reveal"><span>Microsoft Office</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name">Rifki Pebrianto</div>
+  <div class="footer-links">
+    <a href="mailto:pebriantorifki@gmail.com">pebriantorifki@gmail.com</a>
+    <a href="tel:082152421353">082152421353</a>
+    <a href="https://www.linkedin.com/in/rifkipebrianto" target="_blank">LinkedIn</a>
+  </div>
+  <div class="footer-copy">© 2025 Rifki Pebrianto · Kota Serang, Banten</div>
+</footer>
+
+<script>
+// ── LOADER ──
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('done');
+  }, 2200);
+});
+
+// ── CUSTOM CURSOR ──
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+document.querySelectorAll('a, .stat-card, .project-card, .training-card, .org-card, .skill-pill, .badge').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.classList.add('hover'); cursorRing.classList.add('hover'); });
+  el.addEventListener('mouseleave', () => { cursor.classList.remove('hover'); cursorRing.classList.remove('hover'); });
+});
+
+// ── PARTICLES ──
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+window.addEventListener('resize', () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; });
+
+const particles = Array.from({ length: 60 }, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  r: Math.random() * 1.5 + 0.3,
+  dx: (Math.random() - 0.5) * 0.4,
+  dy: (Math.random() - 0.5) * 0.4,
+  opacity: Math.random() * 0.4 + 0.1
+}));
+
+function drawParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(201,168,76,${p.opacity})`;
+    ctx.fill();
+    p.x += p.dx; p.y += p.dy;
+    if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+    if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+  });
+
+  // draw connecting lines
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dist = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+      if (dist < 110) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(201,168,76,${0.08 * (1 - dist/110)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ── FLOATING LEGAL WORDS ──
+const legalWords = ['Lex', 'Iura', 'Fiat', 'Justicia', 'Habeas', 'Corpus', 'Ius', 'Norma', 'Lex Specialis', 'Due Process', 'Ultra Vires', 'Pro Bono'];
+const floatContainer = document.getElementById('floatWords');
+legalWords.forEach((word, i) => {
+  const el = document.createElement('span');
+  el.className = 'float-word';
+  el.textContent = word;
+  el.style.left = (5 + (i / legalWords.length) * 90) + '%';
+  el.style.animationDuration = (18 + Math.random() * 14) + 's';
+  el.style.animationDelay = (Math.random() * 12) + 's';
+  floatContainer.appendChild(el);
+});
+
+// ── NAV SCROLL ──
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── COUNT UP ANIMATION ──
+function countUp(el, target, isDecimal) {
+  const duration = 1600;
+  const start = performance.now();
+  const update = (now) => {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const val = target * ease;
+    el.textContent = isDecimal ? val.toFixed(2) : Math.floor(val);
+    if (t < 1) requestAnimationFrame(update);
+    else el.textContent = isDecimal ? target.toFixed(2) : target;
+  };
+  requestAnimationFrame(update);
+}
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const el = entry.target;
+    const delay = parseInt(el.dataset.delay) || 0;
+    setTimeout(() => {
+      el.classList.add('visible');
+      // section-label line animation
+      if (el.classList.contains('section-label')) el.classList.add('visible');
+    }, delay);
+    io.unobserve(el);
+  });
+}, { threshold: 0, rootMargin: '0px 0px -30px 0px' });
+
+reveals.forEach((el, i) => {
+  el.dataset.delay = (i % 6) * 70;
+  io.observe(el);
+});
+
+// Trigger count-up when hero is visible
+setTimeout(() => {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseFloat(el.dataset.count);
+    countUp(el, target, el.dataset.count.includes('.'));
+  });
+}, 2400);
+
+// Hard fallback
+setTimeout(() => reveals.forEach(el => el.classList.add('visible')), 2500);
+</script>
+</body>
+</html>
